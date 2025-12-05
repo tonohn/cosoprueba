@@ -1,0 +1,51 @@
+@pruebatecnica2_HostAddress = http://localhost:5027
+
+GET {{pruebatecnica2_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
+
+
+@host = https://localhost:7148
+
+### 1. Crear un nuevo usuario
+##[cite_start]# [cite: 84-87] Retorna el ID y el RowVersion necesario para futuros updates.
+POST {{host}}/users
+Content-Type: application/json
+
+{
+  "name": "Juan Perez",
+  "email": "juan.perez@example.com",
+  "city": "Tegucigalpa"
+}
+
+### 2. Obtener todos los usuarios (Con Paginación y Filtros)
+# [cite: 66-74] Prueba cambiando page, pageSize, sortBy (Name, Email) o filtrando por name.
+GET {{host}}/users?page=1&pageSize=10&sortBy=Name&sortDir=asc
+
+### 3. Obtener usuario por ID
+# [cite: 82-83] Copia el ID generado en el paso 1.
+GET {{host}}/users/1
+
+### 4. Actualizar Usuario (Prueba de Concurrencia Optimista)
+# [cite: 88-91] IMPORTANTE: 
+# 1. Copia el valor de "rowVersion" (cadena Base64) que obtuviste en el POST o GET.
+# 2. Pégalo abajo en el campo "rowVersion".
+# Si el rowVersion es incorrecto o viejo, el servidor devolverá 409 Conflict.
+PUT {{host}}/users/1
+Content-Type: application/json
+
+{
+  "name": "Juan Perez Editado",
+  "city": "San Pedro Sula",
+  "rowVersion": "AAAAAAAAB9E=" 
+}
+
+### 5. Eliminar usuario
+# [cite: 92-95]
+DELETE {{host}}/users/1
+
+### 6. Importar usuarios desde API Externa (Transaccional)
+# [cite: 96-103] Trae usuarios de JSONPlaceholder, inserta nuevos y actualiza existentes.
+POST {{host}}/users/import
+Content-Type: application/json
