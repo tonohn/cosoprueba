@@ -29,6 +29,20 @@ public class UserRepository(SqlConnectionFactory connectionFactory) : IUserRepos
             parameters.Add(new SqlParameter("@Name", $"%{name}%"));
         }
         // ... (Repetir lógica para Email y City si es necesario)
+        if (!string.IsNullOrEmpty(email))
+        {
+            var filter = " AND Email LIKE @Email";
+            builder.Append(filter);
+            countBuilder.Append(filter);
+            parameters.Add(new SqlParameter("@Email", $"%{email}%"));
+        }
+        if (!string.IsNullOrEmpty(city))
+        {
+            var filter = " AND City LIKE @City";
+            builder.Append(filter);
+            countBuilder.Append(filter);
+            parameters.Add(new SqlParameter("@City", $"%{city}%"));
+        }
 
         // Ordenamiento y Paginación (Seguridad: validar columnas para evitar inyección)
         var validColumns = new[] { "Name", "Email", "CreatedAt" };

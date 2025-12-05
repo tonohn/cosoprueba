@@ -18,11 +18,11 @@ public class AuthService : IAuthService
         _userRepository = userRepository;
     }
 
-    public TokenResponse? Authenticate(LoginRequest request)
+    public async Task<TokenResponse?> AuthenticateAsync(LoginRequest request)
     {
         // Validación simple: verificar que el usuario existe por email
         // En producción, deberías validar contra un hash de contraseña almacenado
-        var user = _userRepository.GetByEmailAsync(request.Email).GetAwaiter().GetResult();
+        var user = await _userRepository.GetByEmailAsync(request.Email);
         
         if (user is null)
             return null;

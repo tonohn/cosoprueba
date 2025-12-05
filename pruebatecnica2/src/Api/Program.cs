@@ -76,9 +76,9 @@ var app = builder.Build();
 
 // --- Pipeline de Middlewares ---
 app.UseRateLimiter();
+app.UseOutputCache(); // Antes de auth para servir respuestas cacheadas sin validar JWT
 app.UseAuthentication();
 app.UseAuthorization();
-app.UseOutputCache();
 
 // Middleware de manejo de errores global
 app.Use(async (context, next) =>

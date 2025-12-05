@@ -10,9 +10,9 @@ public static class AuthEndpoints
         var group = app.MapGroup("/auth");
 
         // POST /auth/login
-        group.MapPost("/login", (LoginRequest request, IAuthService authService) =>
+        group.MapPost("/login", async (LoginRequest request, IAuthService authService) =>
         {
-            var result = authService.Authenticate(request);
+            var result = await authService.AuthenticateAsync(request);
             
             if (result is null)
                 return Results.Unauthorized();
