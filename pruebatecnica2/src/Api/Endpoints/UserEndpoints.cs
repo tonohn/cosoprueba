@@ -9,7 +9,8 @@ public static class UserEndpoints
 {
     public static void MapUserEndpoints(this IEndpointRouteBuilder app)
     {
-        var group = app.MapGroup("/users");
+        var group = app.MapGroup("/users")
+            .RequireAuthorization(); // Proteger todos los endpoints de usuarios con JWT
 
         // GET /users
         group.MapGet("/", async ([AsParameters] UserFilterParams filters, IUserRepository repo) =>

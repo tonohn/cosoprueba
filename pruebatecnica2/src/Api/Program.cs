@@ -3,6 +3,9 @@ using Application.Interfaces;
 using Application.Services;
 using Infrastructure.ExternalApi;
 using Infrastructure.Sql;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.IdentityModel.Tokens;
+using System.Text;
 using System.Threading.RateLimiting;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -21,6 +24,35 @@ builder.Services.AddHttpClient("JsonPlaceholder", client =>
 
 // --- 2. Capa Application ---
 builder.Services.AddScoped<UserImportService>();
+builder.Services.AddScoped<IAuthService, AuthService>();
+
+// --- JWT Authentication ---
+var jwtKey = builder.Configuration["Jwt:Key"] 
+    ?? throw new InvalidOperationException("JWT Key not configured");
+var jwtIssuer = builder.Configuration["Jwt:Issuer"];
+var jwtAudience = builder.Configuration["Jwt:Audience"];
+
+builder.Services.AddAuthentication(options =>
+{
+    options.DefaultAuthenticateScheme = JwtBearerDefaults.AuthenticationScheme;
+    options.DefaultChallengeScheme = JwtBearerDefaults.AuthenticationScheme;
+})
+.AddJwtBearer(options =>
+{
+    options.TokenValidationParameters = new TokenValidationParameters
+    {
+        ValidateIssuer = true,
+        ValidateAudience = true,
+        ValidateLifetime = true,
+        ValidateIssuerSigningKey = true,
+        ValidIssuer = jwtIssuer,
+        ValidAudience = jwtAudience,
+        IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwtKey)),
+        ClockSkew = TimeSpan.Zero // Sin tolerancia de tiempo para expiración
+    };
+});
+
+builder.Services.AddAuthorization();
 
 // --- 3. Servicios Cross-Cutting (Rate Limit, Cache) ---
 builder.Services.AddOutputCache();
@@ -44,6 +76,8 @@ var app = builder.Build();
 
 // --- Pipeline de Middlewares ---
 app.UseRateLimiter();
+app.UseAuthentication();
+app.UseAuthorization();
 app.UseOutputCache();
 
 // Middleware de manejo de errores global
@@ -77,6 +111,7 @@ app.Use(async (context, next) =>
 });
 
 // Registro de Endpoints
+app.MapAuthEndpoints();
 app.MapUserEndpoints();
 
 app.Run();

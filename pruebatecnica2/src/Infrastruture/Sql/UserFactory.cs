@@ -28,20 +28,6 @@ public class UserRepository(SqlConnectionFactory connectionFactory) : IUserRepos
             countBuilder.Append(filter);
             parameters.Add(new SqlParameter("@Name", $"%{name}%"));
         }
-
-        if (!string.IsNullOrEmpty(email)) {
-            var filter = " AND Email LIKE @Email";
-            builder.Append(filter);
-            countBuilder.Append(filter);
-            parameters.Add(new SqlParameter("@Email", $"%{email}%"));
-        }
-
-        if (!string.IsNullOrEmpty(city)) {
-            var filter = " AND City LIKE @City";
-            builder.Append(filter);
-            countBuilder.Append(filter);
-            parameters.Add(new SqlParameter("@City", $"%{city}%"));
-        }
         // ... (Repetir lógica para Email y City si es necesario)
 
         // Ordenamiento y Paginación (Seguridad: validar columnas para evitar inyección)
@@ -85,6 +71,17 @@ public class UserRepository(SqlConnectionFactory connectionFactory) : IUserRepos
         await connection.OpenAsync();
         using var cmd = new SqlCommand("SELECT * FROM Users WHERE Id = @Id", connection);
         cmd.Parameters.AddWithValue("@Id", id);
+
+        using var reader = await cmd.ExecuteReaderAsync();
+        return await reader.ReadAsync() ? MapUser(reader) : null;
+    }
+
+    public async Task<User?> GetByEmailAsync(string email)
+    {
+        using var connection = connectionFactory.CreateConnection();
+        await connection.OpenAsync();
+        using var cmd = new SqlCommand("SELECT * FROM Users WHERE Email = @Email", connection);
+        cmd.Parameters.AddWithValue("@Email", email);
 
         using var reader = await cmd.ExecuteReaderAsync();
         return await reader.ReadAsync() ? MapUser(reader) : null;
